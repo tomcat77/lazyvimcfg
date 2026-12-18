@@ -19,6 +19,14 @@ return {
             -- Инициализируем cmd если его нет
             opts.cmd = opts.cmd or {}
 
+            -- jdtls нужен отдельный JDK: его компоненты Eclipse требуют Java 25 или новее.
+            if vim.fn.has("mac") == 1 then
+                local java_home = vim.trim(vim.fn.system({ "/usr/libexec/java_home", "-F", "-v", "26" }))
+                if vim.v.shell_error == 0 then
+                    table.insert(opts.cmd, "--java-executable=" .. java_home .. "/bin/java")
+                end
+            end
+
             -- Проверяем, что Lombok jar существует
             if vim.fn.filereadable(lombok_jar) == 1 then
                 -- Проверяем, есть ли уже Lombok в cmd

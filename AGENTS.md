@@ -8,7 +8,7 @@
 
 ## LazyVim extras and plugin boundaries
 
-- **Declarative extras** are in `lazyvim.json` (lang: angular, docker, json, markdown, python, sql, typescript, yaml; test.core; util.rest).
+- **Declarative extras** are in `lazyvim.json` (lang: angular, docker, dotnet, json, markdown, python, sql, typescript, yaml; test.core; util.rest).
 - **Hardcoded extras** are imported in `lua/config/lazy.lua`:
   - `lazyvim.plugins.extras.dap.core`
   - `lazyvim.plugins.extras.lang.java`
@@ -18,8 +18,8 @@
 
 - **jdtls + Lombok**: `lua/plugins/java.lua` automatically injects `-javaagent:<mason>/share/jdtls/lombok.jar` into jdtls `cmd` if the jar exists. Do not add a second Lombok argument.
 - **DAP configs**: `lua/plugins/java.lua` adds an attach config for `localhost:8000` in addition to LazyVim’s default `5005`. Spring Boot remote debug example (port 5005) is documented in that file.
-- **Formatter**: `google-java-format` is used with the `--aosp` flag (`lua/plugins/conform.lua`). This matches IntelliJ IDEA defaults, not standard Google style.
-- **Mason auto-install**: `lua/plugins/mason.lua` pins `google-java-format`, `java-debug-adapter`, and `java-test`.
+- **Formatter**: LazyVim uses the Eclipse JDT formatter through `jdtls`. `after/ftplugin/java.lua` sets four-space Java indentation for LSP formatting requests.
+- **Mason auto-install**: `lua/plugins/mason.lua` includes `jdtls`, `java-debug-adapter`, and `java-test`.
 
 ## Neotest configuration
 
@@ -27,6 +27,12 @@
   - `jvm_args = { "-Dapi.version=1.44" }`
   - `env = { API_VERSION = "1.44" }`
 - `lua/plugins/neotest-java.lua` initializes the adapter on `ft = "java"`. Running `:NeotestJava setup` requires opening a `.java` file first.
+- `lua/plugins/neotest.lua` restricts the Java adapter to `.java` files and configures lms-adapter's VSTest root and local build warning flags.
+
+## .NET toolchain
+
+- The `lang.dotnet` extra configures OmniSharp, FsAutoComplete, CSharpier, Fantomas, and neotest-vstest. The system SDK is .NET 8 ARM64.
+- On Apple Silicon, `lua/plugins/dotnet.lua` uses the official ARM64 NetCoreDbg binary at `stdpath("data") .. "/netcoredbg/netcoredbg"` when present. Mason currently references an incompatible x64 release.
 
 ## Notification filtering
 
@@ -44,7 +50,7 @@
 | `lua/config/lazy.lua` | Bootstrap and spec imports (order of extras vs custom plugins) |
 | `lazyvim.json` | Declarative LazyVim extras |
 | `lua/plugins/java.lua` | Lombok injection, DAP attach configs |
-| `lua/plugins/conform.lua` | Java formatter args (`--aosp`) |
+| `after/ftplugin/java.lua` | Java indentation defaults |
 | `lua/plugins/neotest.lua` | Java adapter JVM args / env |
 | `lua/plugins/noice.lua` | Notification route patterns |
 | `stylua.toml` | Lua formatter constraints |
